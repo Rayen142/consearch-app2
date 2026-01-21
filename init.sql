@@ -13,6 +13,34 @@ CREATE TABLE events (
     is_major BOOLEAN -- True=Slider Besar, False=Event Kecil
 );
 
+-- Users table for authentication
+DROP TABLE IF EXISTS users;
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    full_name VARCHAR(255),
+    profile_picture VARCHAR(500),
+    provider VARCHAR(50),
+    provider_id VARCHAR(255),
+    is_admin BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Bookings table
+DROP TABLE IF EXISTS bookings;
+CREATE TABLE bookings (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    event_id INTEGER REFERENCES events(id) ON DELETE CASCADE,
+    seat_category VARCHAR(100),
+    price VARCHAR(100),
+    booking_ref VARCHAR(100) UNIQUE NOT NULL,
+    status VARCHAR(50) DEFAULT 'CONFIRMED',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- 1. KONSER BESAR (Slider Utama)
 INSERT INTO events (name, location, date, image_url, category, stock, price, theme_color, is_major) VALUES
 ('GO YOUN JUNG: Fan Meeting', 'Netflix Hall Jakarta', '15 Feb 2026', 'https://placehold.co/600x800/1a1a1a/FFF?text=GO+YOUN+JUNG', 'Fan Meeting', 500, 'IDR 2.500.000', '#5b21b6', TRUE), -- Ungu
@@ -27,3 +55,8 @@ INSERT INTO events (name, location, date, image_url, category, stock, price, the
 ('Campus Band Festival', 'Binus Anggrek Hall', '25 Jan 2026', 'https://placehold.co/400x300/444/FFF?text=Band+Fest', 'Festival', 200, 'Free Entry', '#444', FALSE),
 ('Standup Indo Jaksel', 'Tebet Comedy Club', '30 Jan 2026', 'https://placehold.co/400x300/555/FFF?text=Standup', 'Comedy', 100, 'IDR 75.000', '#555', FALSE),
 ('Indie Folk Parade', 'M Bloc Space', '05 Feb 2026', 'https://placehold.co/400x300/666/FFF?text=Folk+Parade', 'Music', 300, 'IDR 100.000', '#666', FALSE);
+
+-- Seed admin user (admin@consearch.com / password: admin123)
+-- Password hash generated using bcrypt salt round 10: admin123
+INSERT INTO users (email, password_hash, full_name, is_admin) VALUES
+('admin@consearch.com', '$2a$10$K5f.F7vM0RdXwN1.ZqZ8DuPKQ.hLlh6Xw8.p5aQ0C8VqVQqRJdKhm', 'Admin Consearch', TRUE);

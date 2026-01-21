@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test</title>
+</head>
+<body style="background: #1a1a1a; color: white; padding: 20px; font-family: Arial;">
+    <h1>Consearch Debug Test</h1>
+    <div id="result"></div>
+    
+    <script>
+        // Check if page loads
+        document.getElementById('result').innerHTML += '<p>✓ Page loaded</p>';
+        
+        // Test fetch
+        fetch('http://localhost:3000/api/events?lang=en')
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('result').innerHTML += '<p>✓ API works: ' + data.events.length + ' events</p>';
+            })
+            .catch(e => {
+                document.getElementById('result').innerHTML += '<p>✗ API error: ' + e.message + '</p>';
+            });
+        
+        // Check if index.html loads
+        fetch('http://localhost:3000/')
+            .then(r => r.text())
+            .then(html => {
+                const hasSlider = html.includes('slider-container');
+                const hasCalendar = html.includes('calendar-grid');
+                const hasInit = html.includes('function init()');
+                document.getElementById('result').innerHTML += '<p>✓ index.html loads</p>';
+                document.getElementById('result').innerHTML += '<p>  - Has slider: ' + (hasSlider ? '✓' : '✗') + '</p>';
+                document.getElementById('result').innerHTML += '<p>  - Has calendar: ' + (hasCalendar ? '✓' : '✗') + '</p>';
+                document.getElementById('result').innerHTML += '<p>  - Has init(): ' + (hasInit ? '✓' : '✗') + '</p>';
+            })
+            .catch(e => {
+                document.getElementById('result').innerHTML += '<p>✗ Load error: ' + e.message + '</p>';
+            });
+    </script>
+</body>
+</html>

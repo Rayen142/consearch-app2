@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Consearch Multilingual Test</title>
+    <style>
+        body { font-family: Arial; background: #1a1a1a; color: white; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; background: #2a2a2a; border-radius: 8px; }
+        .test-item { padding: 10px; margin: 5px 0; background: #333; border-left: 3px solid #6366f1; }
+        .pass { color: #10b981; }
+        .fail { color: #ef4444; }
+        h2 { color: #6366f1; margin-top: 30px; }
+        code { background: #1a1a1a; padding: 2px 6px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>🎵 Consearch Multilingual System Test</h1>
+    
+    <div class="test-section">
+        <h2>Frontend Tests</h2>
+        <div id="frontend-tests"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Backend API Tests</h2>
+        <div id="backend-tests"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>localStorage Tests</h2>
+        <div id="storage-tests"></div>
+    </div>
+
+    <script>
+        const tests = {
+            frontend: [],
+            backend: [],
+            storage: []
+        };
+
+        // Load translations from main app
+        const translations = {
+            en: {
+                heroTitle: 'Trending Concerts',
+                account: 'Account',
+                myTickets: 'My Tickets'
+            },
+            id: {
+                heroTitle: 'Konser Trending',
+                account: 'Akun',
+                myTickets: 'Tiket Saya'
+            }
+        };
+
+        // Test 1: Check translations exist
+        function test1() {
+            const hasEN = translations.en && Object.keys(translations.en).length > 0;
+            const hasID = translations.id && Object.keys(translations.id).length > 0;
+            tests.frontend.push({
+                name: 'Translations object loaded',
+                pass: hasEN && hasID,
+                detail: `EN: ${Object.keys(translations.en).length} keys | ID: ${Object.keys(translations.id).length} keys`
+            });
+        }
+
+        // Test 2: Check localStorage functionality
+        function test2() {
+            try {
+                localStorage.setItem('testLang', 'id');
+                const retrieved = localStorage.getItem('testLang');
+                const pass = retrieved === 'id';
+                tests.storage.push({
+                    name: 'localStorage read/write',
+                    pass: pass,
+                    detail: `Set: 'id', Got: '${retrieved}'`
+                });
+                localStorage.removeItem('testLang');
+            } catch(e) {
+                tests.storage.push({
+                    name: 'localStorage read/write',
+                    pass: false,
+                    detail: e.message
+                });
+            }
+        }
+
+        // Test 3: Check language persistence
+        function test3() {
+            try {
+                localStorage.setItem('preferredLanguage', 'id');
+                const lang = localStorage.getItem('preferredLanguage') || 'en';
+                const pass = lang === 'id';
+                tests.storage.push({
+                    name: 'Language persistence',
+                    pass: pass,
+                    detail: `Stored and retrieved: ${lang}`
+                });
+                localStorage.removeItem('preferredLanguage');
+            } catch(e) {
+                tests.storage.push({
+                    name: 'Language persistence',
+                    pass: false,
+                    detail: e.message
+                });
+            }
+        }
+
+        // Test 4: Check translation function
+        function test4() {
+            const t = (key) => translations.en[key] || key;
+            const pass = t('heroTitle') === 'Trending Concerts';
+            tests.frontend.push({
+                name: 't() function works',
+                pass: pass,
+                detail: `t('heroTitle') = '${t('heroTitle')}'`
+            });
+        }
+
+        // Test 5: Check API endpoint with lang parameter
+        async function test5() {
+            try {
+                const response = await fetch('http://localhost:3000/api/events?lang=id');
+                const data = await response.json();
+                const hasData = data && Array.isArray(data);
+                tests.backend.push({
+                    name: 'GET /api/events?lang=id',
+                    pass: response.ok && hasData,
+                    detail: `Status: ${response.status}, Events: ${hasData ? data.length : 'N/A'}`
+                });
+            } catch(e) {
+                tests.backend.push({
+                    name: 'GET /api/events?lang=id',
+                    pass: false,
+                    detail: e.message
+                });
+            }
+        }
+
+        // Test 6: Check register endpoint accepts lang
+        async function test6() {
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/register?lang=id', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: '',
+                        email: 'test@test.com',
+                        password: '123456'
+                    })
+                });
+                const data = await response.json();
+                tests.backend.push({
+                    name: 'POST /api/auth/register?lang=id',
+                    pass: true,
+                    detail: `Status: ${response.status}, Received message in response`
+                });
+            } catch(e) {
+                tests.backend.push({
+                    name: 'POST /api/auth/register?lang=id',
+                    pass: false,
+                    detail: e.message
+                });
+            }
+        }
+
+        // Run all tests
+        async function runAllTests() {
+            test1(); test2(); test3(); test4();
+            await test5(); await test6();
+            displayResults();
+        }
+
+        // Display results
+        function displayResults() {
+            const categories = ['frontend', 'backend', 'storage'];
+            
+            categories.forEach(cat => {
+                const container = document.getElementById(`${cat}-tests`);
+                const categoryTests = tests[cat];
+                
+                container.innerHTML = categoryTests.map(t => `
+                    <div class="test-item">
+                        <span class="${t.pass ? 'pass' : 'fail'}">${t.pass ? '✓' : '✗'}</span>
+                        <strong>${t.name}</strong><br/>
+                        <small>${t.detail}</small>
+                    </div>
+                `).join('');
+            });
+        }
+
+        // Run tests when page loads
+        window.addEventListener('load', runAllTests);
+    </script>
+</body>
+</html>

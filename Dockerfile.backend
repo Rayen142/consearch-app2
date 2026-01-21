@@ -1,0 +1,36 @@
+# Build stage
+FROM node:18-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --only=production
+
+# Frontend build stage (jika ada)
+FROM node:18-alpine AS frontend-build
+WORKDIR /app
+COPY public/ /app/public/
+# Jika ada build process untuk frontend, jalankan di sini
+
+# Final stage
+FROM node:18-alpine
+WORKDIR /app
+
+# Install dumb-init untuk proper signal handling
+RUN apk add --no-cache dumb-init
+
+# Non-root user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001
+
+# Copy dari builder
+COPY --from=builder --chown=nodejs:nodejs /app/node_modules ./node_modules
+COPY --chown=nodejs:nodejs . .
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:3000/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"
+
+USER nodejs
+EXPOSE 3000
+
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["node", "app.js"]

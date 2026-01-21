@@ -1,0 +1,31 @@
+# Multi-stage build untuk frontend
+FROM node:18-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+# Build aplikasi (jika ada)
+# RUN npm run build
+
+# Production stage - Nginx
+FROM nginx:alpine
+WORKDIR /usr/share/nginx/html
+
+# Copy nginx config
+COPY nginx/nginx.conf /etc/nginx/nginx.conf
+COPY nginx/.htpasswd /etc/nginx/.htpasswd
+
+# Copy static files
+COPY public/ /usr/share/nginx/html/
+
+# Copy custom error pages
+RUN mkdir -p /usr/share/nginx/html && \
+    echo "<html><body><h1>404 Not Found</h1></body></html>" > /usr/share/nginx/html/404.html && \
+    echo "<html><body><h1>50x Server Error</h1></body></html>" > /usr/share/nginx/html/50x.html
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost/health || exit 1
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
