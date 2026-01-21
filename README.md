@@ -1,6 +1,8 @@
 # 🎪 CONSEARCH - Professional Concert Booking Platform
 
 > A modern, secure, enterprise-grade concert booking application with professional authentication system
+> 
+> **✨ Now with Cloud-Native Architecture & Full Observability! 🚀**
 
 ## 🌟 Features
 
